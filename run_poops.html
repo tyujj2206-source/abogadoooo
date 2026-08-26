@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" manifest="cache.appcache">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAMDON.COM | Poops Chain</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { 
+    min-height: 100vh; background: #05070c; color: #e8edf5;
+    font: 15px/1.45 "Segoe UI", sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: url('preview.png');
+    background-size: cover; background-position: center;
+    opacity: 0.1; filter: blur(8px); z-index: 0;
+  }
+  #wrap {
+    position: relative; z-index: 1; width: 100%; max-width: 600px;
+    padding: 20px; text-align: center;
+  }
+  .header { margin-bottom: 30px; }
+  .logo {
+    width: 60px; height: 60px; border-radius: 50%;
+    border: 2px solid #b026ff; margin-bottom: 15px;
+    box-shadow: 0 0 15px rgba(176,38,255,0.3);
+  }
+  .title {
+    font-size: 28px; font-weight: 800; letter-spacing: 1px;
+    color: #b026ff; text-shadow: 0 0 10px rgba(176,38,255,0.3);
+  }
+  .subtitle { font-size: 13px; color: #8b95a3; margin-top: 5px; }
+  .card {
+    background: rgba(15, 20, 35, 0.85); backdrop-filter: blur(10px);
+    border: 1px solid rgba(176, 38, 255, 0.15); border-radius: 16px;
+    padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  #state { font-size: 22px; font-weight: 700; margin-bottom: 15px; color: #b026ff; }
+  #out {
+    white-space: pre-wrap; font: 11px/1.4 Consolas, monospace;
+    background: rgba(0,0,0,0.5); border-radius: 8px; padding: 10px;
+    max-height: 300px; overflow-y: auto; color: #c8ced8; text-align: left;
+    margin-top: 15px;
+  }
+  .ok { color: #00ff88; } .bad { color: #ff4466; } .warn { color: #ffaa00; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="header">
+    <img src="preview.png" alt="HAMDON" class="logo">
+    <h1 class="title">HAMDON.COM</h1>
+    <div class="subtitle">Poops Chain • Firmware ≥ 12.50</div>
+  </div>
+  <div class="card">
+    <div id="state">جارٍ تحميل سلسلة Poops...</div>
+    <div id="out"></div>
+  </div>
+</div>
+<script type="module">
+import "./chain_poops.js";
+</script>
+</body>
+</html>
