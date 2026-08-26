@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" manifest="cache.appcache">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAMDON.COM | PS4 Jailbreak Host</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { 
+    min-height: 100vh; background: #05070c; color: #e8edf5;
+    font: 16px/1.5 "Segoe UI", Tahoma, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: url('preview.png');
+    background-size: cover; background-position: center;
+    opacity: 0.15; filter: blur(10px); z-index: 0;
+  }
+  #container {
+    position: relative; z-index: 1; width: 100%; max-width: 500px;
+    padding: 30px; background: rgba(15, 20, 35, 0.85);
+    backdrop-filter: blur(15px); border-radius: 24px;
+    border: 1px solid rgba(0, 255, 136, 0.2);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5); text-align: center;
+  }
+  .logo {
+    width: 80px; height: 80px; border-radius: 50%;
+    border: 2px solid #00ff88; margin: 0 auto 20px;
+    box-shadow: 0 0 20px rgba(0,255,136,0.3);
+  }
+  h1 {
+    font-size: 32px; font-weight: 800; letter-spacing: 2px;
+    background: linear-gradient(135deg, #00ff88, #00d4ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+  }
+  .sub { font-size: 14px; color: #8b95a3; margin-bottom: 30px; }
+  #state {
+    font-size: 20px; font-weight: 700; margin-bottom: 15px;
+    color: #00d4ff; min-height: 30px;
+  }
+  #det { font-size: 13px; color: #8b95a3; margin-bottom: 20px; line-height: 1.6; }
+  #det b { color: #00ff88; font-weight: 600; }
+  #cache {
+    font-size: 13px; color: #5c6672; margin-bottom: 20px; min-height: 20px;
+  }
+  #cache.cacheok { color: #00ff88; }
+  .progress-bar {
+    width: 100%; height: 6px; background: rgba(255,255,255,0.1);
+    border-radius: 3px; overflow: hidden; margin-top: 15px;
+  }
+  .progress-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg, #00ff88, #00d4ff);
+    transition: width 0.3s ease;
+  }
+  .ok { color: #00ff88; } .bad { color: #ff4466; } .warn { color: #ffaa00; }
+  .footer {
+    position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; color: rgba(255,255,255,0.3); letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<div id="container">
+  <img src="preview.png" alt="HAMDON" class="logo">
+  <h1>HAMDON.COM</h1>
+  <div class="sub">PS4 Jailbreak Host • GoldHEN</div>
+  
+  <div id="state">جارٍ كشف إصدار النظام...</div>
+  <div id="det"></div>
+  <div id="cache">جاري التحقق من التخزين المؤقت...</div>
+  
+  <div class="progress-bar">
+    <div id="progressFill" class="progress-fill"></div>
+  </div>
+</div>
+
+<div class="footer">HAMDON.COM • PS4 JAILBREAK</div>
+
+<script>
+(function () {
+    var stateEl = document.getElementById("state");
+    var detEl = document.getElementById("det");
+    var cacheEl = document.getElementById("cache");
+    var progressFill = document.getElementById("progressFill");
+    
+    function setState(t, c) { stateEl.textContent = t; stateEl.className = c || ""; }
+    function setCache(t, ok) { cacheEl.textContent = t; cacheEl.className = ok ? "cacheok" : ""; }
+    function setProgress(p) { progressFill.style.width = p + "%"; }
+
+    var params = new URLSearchParams(location.search);
+    var key = null, fwnum = null;
+    var m = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
+    
+    setProgress(20);
+    if (m) {
+        var minor = parseInt(m[2], 16);
+        var ms = minor.toString(16);
+        if (ms.length < 2) ms = "0" + ms;
+        key = m[1] + "." + ms;
+        fwnum = parseInt(m[1], 10) * 100 + parseInt(ms, 10);
+    }
+    
+    var bug = null, why = "";
+    var forced = params.get("bug");
+    if (forced === "lapse" || forced === "poops") {
+        bug = forced; why = "forced via ?bug=" + forced;
+    } else if (!key) {
+        why = "هذا المتصفح ليس بلايستيشن 4";
+    } else if (fwnum <= 1202) {
+        bug = "lapse"; why = key + " <= 12.02 (Lapse)";
+    } else if (fwnum >= 1250) {
+        bug = "poops"; why = key + " >= 12.50 (Poops)";
+    } else {
+        why = key + " -- غير مدعوم حالياً";
+    }
+    
+    detEl.innerHTML = "الإصدار: <b>" + (key || "غير معروف") + "</b><br>الثغرة: <b>" + (bug ? bug.toUpperCase() : "لا يوجد") + "</b><br><small>" + why + "</small>";
+    setProgress(40);
+
+    if (!bug) { setState("نسخة غير مدعومة", "bad"); setProgress(100); return; }
+
+    var target = (bug === "lapse" ? "run_lapse.html" : "run_poops.html") + location.search;
+    
+    function go() { 
+        setState("جارٍ تحميل " + bug + " chain...", "warn");
+        setProgress(100);
+        setTimeout(function() { location.replace(target); }, 800); 
+    }
+
+    function waitForTap(msg, action) {
+        setState(msg, "warn");
+        function fire() {
+            window.removeEventListener("click", fire);
+            window.removeEventListener("keydown", fire);
+            action();
+        }
+        window.addEventListener("click", fire);
+        window.addEventListener("keydown", fire);
+    }
+
+    var ac = window.applicationCache;
+    if (!ac || !document.documentElement.hasAttribute("manifest")) {
+        setCache("وضع بدون Cache - تشغيل مباشر", true);
+        go();
+    } else if (!navigator.onLine) {
+        setCache("أوفلاين - التشغيل من الذاكرة المؤقتة", true);
+        go();
+    } else if (ac.status === ac.IDLE) {
+        setCache("التخزين المؤقت جاهز", true);
+        go();
+    } else if (ac.status === ac.UPDATEREADY) {
+        try { ac.swapCache(); } catch (e) {}
+        setCache("تم تحميل التحديث", true);
+        waitForTap("تحديث جاهز - اضغط للمتابعة", function () { location.reload(); });
+    } else {
+        setProgress(50);
+        setCache("جارٍ تنزيل الملفات للعمل أوفلاين...", false);
+        ac.addEventListener("downloading", function () { setCache("⬇ جارٍ التنزيل للمرة الأولى...", false); setProgress(60); }, false);
+        ac.addEventListener("progress", function (e) {
+            if (e && e.total) {
+                var pct = Math.round((e.loaded / e.total) * 100);
+                setCache("⬇ تنزيل " + pct + "%", false);
+                setProgress(60 + (pct * 0.35));
+            }
+        }, false);
+        ac.addEventListener("cached", function () {
+            setCache("✓ اكتمل التنزيل - الموقع جاهز للعمل أوفلاين!", true);
+            setProgress(100);
+            waitForTap("✓ تم التخزين - اضغط للتشغيل", go);
+        }, false);
+        ac.addEventListener("updateready", function () {
+            try { ac.swapCache(); } catch (e) {}
+            setCache("✓ التحديث جاهز", true);
+            setProgress(100);
+            waitForTap("تحديث جاهز - اضغط لإعادة التحميل", function () { location.reload(); });
+        }, false);
+        ac.addEventListener("noupdate", function () {
+            setCache("✓ الكاش محدّث وجاهز", true);
+            setProgress(100);
+            go();
+        }, false);
+        ac.addEventListener("error", function () {
+            setCache("⚠ فشل التخزين المؤقت", false);
+            waitForTap("فشل الكاش - اضغط للتشغيل", go);
+        }, false);
+        ac.addEventListener("obsolete", function () {
+            setCache("⚠ الكاش قديم", false);
+            waitForTap("الكاش قديم - اضغط للتشغيل", go);
+        }, false);
+    }
+})();
+</script>
+</body>
+</html>
